@@ -38,6 +38,9 @@ function queryParamsJson(url: URL): string | null {
 
 async function handleIncoming(c: Context<AppEnv>) {
   const endpointPath = c.req.param("endpointPath");
+  if (!endpointPath) {
+    return c.text("Project not found", 404);
+  }
   const repos = new D1Repositories(c.env);
   let project = await repos.projects.findBySlug(endpointPath);
   if (!project) {
