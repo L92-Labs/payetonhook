@@ -26,6 +26,8 @@ The response identifies `payetonhook-worker` and reports `ok: true`.
 
 ## Quick start
 
+Use Node.js 24 to match CI and deployment builds.
+
 ```bash
 npm ci
 npm run typecheck
