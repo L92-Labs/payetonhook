@@ -62,6 +62,7 @@ export function SampleInboxView({ initialState, onExitDemo }: SampleInboxViewPro
   const [toast, setToast] = useState<string | null>(null);
   const [referenceNow, setReferenceNow] = useState<number>(() => Date.now());
 
+  const workspaceRef = useRef<HTMLElement>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -122,7 +123,7 @@ export function SampleInboxView({ initialState, onExitDemo }: SampleInboxViewPro
 
   useEffect(() => {
     function followHash() {
-      if (!readDemoRoute()) return;
+      if (!readDemoRoute() || !window.location.hash.startsWith("#/events/")) return;
       const id = parseDemoEventHash(window.location.hash);
       const target = state.events.find((event) => event.id === id) ?? state.events[0];
       if (!target) return;
@@ -236,7 +237,18 @@ export function SampleInboxView({ initialState, onExitDemo }: SampleInboxViewPro
 
   return (
     <main className="layout">
-      <a className="skip-link" href="#main-workspace">Skip to sample inbox</a>
+      <a
+        className="skip-link"
+        href="#main-workspace"
+        onClick={(event) => {
+          if (!workspaceRef.current) return;
+          event.preventDefault();
+          workspaceRef.current.focus({ preventScroll: true });
+          workspaceRef.current.scrollIntoView();
+        }}
+      >
+        Skip to sample inbox
+      </a>
 
       <section className="workspace-toolbar reveal-1">
         <div className="workspace-toolbar-main compact demo-toolbar-main">
@@ -421,7 +433,7 @@ export function SampleInboxView({ initialState, onExitDemo }: SampleInboxViewPro
         </div>
       </div>
 
-      <section className="triage-layout" id="main-workspace">
+      <section className="triage-layout" id="main-workspace" ref={workspaceRef} tabIndex={-1}>
         <aside className="events-panel reveal-4">
           <div className="panel-header">
             <div>

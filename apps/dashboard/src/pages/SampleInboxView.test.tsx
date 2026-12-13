@@ -23,6 +23,8 @@ describe("SampleInboxView", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(html).toContain("Local Demo · Offline");
     expect(html).toContain("Sample Webhook Inbox");
+    expect(html).toContain('href="#main-workspace"');
+    expect(html).toMatch(/<section[^>]*id="main-workspace"[^>]*tabindex="-1"/i);
     expect(html).toContain("Simulated State");
     expect(html).toContain("Disabled (0 sends)");
     expect(html).toContain("evt_sample_01");
