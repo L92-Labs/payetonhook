@@ -9,13 +9,12 @@
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
     "types": [],
-    "baseUrl": ".",
     "paths": {
       "@payetonhook/shared": [
-        "packages/shared/src/index.ts"
+        "./packages/shared/src/index.ts"
       ],
       "@payetonhook/shared/*": [
-        "packages/shared/src/*"
+        "./packages/shared/src/*"
       ]
     }
   }

@@ -1,3 +1,4 @@
+import { readObject } from "../lib/readObject";
 import { Hono } from "hono";
 import type { EnqueuedWebhookEvent } from "@payetonhook/shared";
 import { getAllowedOrigins, getSessionUserFromRequest, hashApiToken, parseCookieHeader, pickOrigin, randomToken, setCookie } from "../lib/auth";
@@ -322,7 +323,7 @@ apiRouter.get("/api/projects", async (c) => {
 });
 
 apiRouter.post("/api/projects", async (c) => {
-  const body = await c.req.json().catch(() => ({} as Record<string, unknown>));
+  const body = await readObject(c.req);
   const name = typeof body.name === "string" && body.name.trim() ? body.name.trim() : "New Project";
   const primaryForwardUrl = normalizeForwardUrl(body.primary_forward_url);
   if (typeof body.primary_forward_url === "string" && body.primary_forward_url.trim() && !primaryForwardUrl) {
@@ -350,7 +351,7 @@ apiRouter.patch("/api/projects/:projectId", async (c) => {
   if (!(await requireOwner(c.env, c.get("userId"), projectId))) {
     return c.text("Forbidden", 403);
   }
-  const body = await c.req.json().catch(() => ({} as Record<string, unknown>));
+  const body = await readObject(c.req);
   const existing = await c.env.DB.prepare(
     "SELECT id, slug, name, retention_days, plan_tier, signing_secret, primary_forward_url FROM projects WHERE id = ? AND archived_at IS NULL LIMIT 1"
   )
@@ -416,7 +417,7 @@ apiRouter.post("/api/projects/:projectId/endpoints", async (c) => {
   if (!(await requireOwner(c.env, c.get("userId"), projectId))) {
     return c.text("Forbidden", 403);
   }
-  const body = await c.req.json().catch(() => ({} as Record<string, unknown>));
+  const body = await readObject(c.req);
   const name = typeof body.name === "string" && body.name.trim() ? body.name.trim() : "Endpoint";
   const rawPath = typeof body.path === "string" ? body.path : "";
   const path = normalizeEndpointPath(rawPath);
@@ -458,7 +459,7 @@ apiRouter.patch("/api/projects/:projectId/endpoints/:endpointId", async (c) => {
     .first<{ id: string; project_id: string; name: string; path: string; forward_url: string | null; active: number }>();
   if (!existing) return c.text("Endpoint not found", 404);
 
-  const body = await c.req.json().catch(() => ({} as Record<string, unknown>));
+  const body = await readObject(c.req);
   const nextName = typeof body.name === "string" && body.name.trim() ? body.name.trim() : existing.name;
   const nextPath = typeof body.path === "string" && body.path.trim() ? normalizeEndpointPath(body.path) : existing.path;
   const nextActive = typeof body.active === "boolean" ? (body.active ? 1 : 0) : existing.active;
@@ -671,7 +672,7 @@ apiRouter.post("/api/projects/:projectId/tunnel-token", async (c) => {
 });
 
 apiRouter.post("/api/cli/device/start", async (c) => {
-  const body = await c.req.json().catch(() => ({} as Record<string, unknown>));
+  const body = await readObject(c.req);
   const now = Date.now();
   const expiresAt = now + 10 * 60 * 1000;
   const deviceCode = randomToken(24);
@@ -696,7 +697,7 @@ apiRouter.post("/api/cli/device/start", async (c) => {
 });
 
 apiRouter.post("/api/cli/device/poll", async (c) => {
-  const body = await c.req.json().catch(() => ({} as Record<string, unknown>));
+  const body = await readObject(c.req);
   const deviceCode = typeof body.deviceCode === "string" ? body.deviceCode : "";
   if (!deviceCode) return c.text("Missing deviceCode", 400);
 
@@ -743,7 +744,7 @@ apiRouter.post("/api/cli/device/poll", async (c) => {
 });
 
 apiRouter.post("/api/cli/device/select", async (c) => {
-  const body = await c.req.json().catch(() => ({} as Record<string, unknown>));
+  const body = await readObject(c.req);
   const deviceCode = typeof body.deviceCode === "string" ? body.deviceCode : "";
   const projectId = typeof body.projectId === "string" ? body.projectId : "";
   if (!deviceCode || !projectId) return c.text("Missing deviceCode or projectId", 400);
@@ -800,7 +801,7 @@ apiRouter.post("/api/cli/session/projects", async (c) => {
 apiRouter.post("/api/cli/session/endpoints", async (c) => {
   const userId = await readCliSessionUserId(c);
   if (!userId) return c.text("Unauthorized", 401);
-  const body = await c.req.json().catch(() => ({} as Record<string, unknown>));
+  const body = await readObject(c.req);
   const projectSlug = typeof body.projectSlug === "string" ? body.projectSlug.trim() : "";
   if (!projectSlug) return c.text("Missing projectSlug", 400);
   const project = await c.env.DB.prepare(
@@ -832,7 +833,7 @@ apiRouter.post("/api/cli/session/endpoints", async (c) => {
 apiRouter.post("/api/cli/session/endpoints/temp", async (c) => {
   const userId = await readCliSessionUserId(c);
   if (!userId) return c.text("Unauthorized", 401);
-  const body = await c.req.json().catch(() => ({} as Record<string, unknown>));
+  const body = await readObject(c.req);
   const projectSlug = typeof body.projectSlug === "string" ? body.projectSlug.trim() : "";
   if (!projectSlug) return c.text("Missing projectSlug", 400);
   const project = await c.env.DB.prepare(
@@ -871,7 +872,7 @@ apiRouter.post("/api/cli/session/endpoints/temp", async (c) => {
 apiRouter.post("/api/cli/session/tunnel-token", async (c) => {
   const userId = await readCliSessionUserId(c);
   if (!userId) return c.text("Unauthorized", 401);
-  const body = await c.req.json().catch(() => ({} as Record<string, unknown>));
+  const body = await readObject(c.req);
   const projectSlug = typeof body.projectSlug === "string" ? body.projectSlug.trim() : "";
   if (!projectSlug) return c.text("Missing projectSlug", 400);
   const project = await c.env.DB.prepare(
@@ -914,7 +915,7 @@ apiRouter.post("/api/projects/:projectId/api-keys", async (c) => {
   if (!(await requireMembership(c.env, c.get("userId"), projectId))) {
     return c.text("Forbidden", 403);
   }
-  const body = await c.req.json().catch(() => ({} as Record<string, unknown>));
+  const body = await readObject(c.req);
   const label = typeof body.label === "string" && body.label.trim() ? body.label.trim() : "Default";
   const created = await issueProjectApiKey(c.env, projectId, c.get("userId"), label);
   return c.json({ apiKey: created });
@@ -1332,7 +1333,7 @@ apiRouter.get("/api/tunnels", async (c) => {
 });
 
 apiRouter.post("/api/tunnels/disconnect", async (c) => {
-  const body = await c.req.json().catch(() => ({} as Record<string, unknown>));
+  const body = await readObject(c.req);
   const tunnelId = typeof body.tunnelId === "string" ? body.tunnelId : null;
   const projectSlug = typeof body.projectSlug === "string" ? body.projectSlug : null;
   if (!tunnelId) return c.text("Missing tunnelId", 400);
