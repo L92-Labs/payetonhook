@@ -14,9 +14,17 @@ Self-hostable webhook relay and testing platform with durable ingestion, fan-out
 ## Quick start
 
 ```bash
-npm install
-npm run test
+npm ci
 npm run typecheck
+npm test
+npm run build
+```
+
+To work on the dashboard, start Vite from the repository root and open
+the local URL it prints. This starts the frontend only.
+
+```bash
+npm run dev --workspace apps/dashboard
 ```
 
 ## Deploy and test
