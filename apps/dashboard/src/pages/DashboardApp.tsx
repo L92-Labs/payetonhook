@@ -1,12 +1,13 @@
 import { type ChangeEvent, useDeferredValue, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Copy } from "lucide-react";
 import { apiDelete, apiGet, apiPatch, apiPost, getApiBase } from "../lib/api";
-import { legacyQueryPlace, navigate, routeSlug, useRoute, type Route, type RoutePlace } from "../lib/router";
+import { legacyQueryPlace, navigate, navigatePath, readDemoRoute, routeSlug, useIsDemoRoute, useRoute, type Route, type RoutePlace } from "../lib/router";
 import { HeroToolbar, ProjectSummarySection, DashboardDialog } from "./dashboard/ChromeSections";
 import { DeadLetterView, DLQ_SCAN_LIMIT, type DeadLetterEntry } from "./dashboard/DeadLetterView";
 import { ProjectView } from "./dashboard/ProjectView";
 import { TriageView } from "./dashboard/TriageView";
 import LandingView from "./LandingView";
+import { SampleInboxView } from "./SampleInboxView";
 import type {
   ApiKeyRow,
   AttemptRow,
@@ -28,6 +29,14 @@ import type {
 } from "./dashboard/types";
 
 export function DashboardApp() {
+  const isDemoRoute = useIsDemoRoute();
+  if (isDemoRoute) {
+    return <SampleInboxView onExitDemo={() => navigatePath("/")} />;
+  }
+  return <AuthenticatedDashboardApp onOpenDemo={() => navigatePath("/demo")} />;
+}
+
+function AuthenticatedDashboardApp({ onOpenDemo }: { onOpenDemo: () => void }) {
   const [authResolved, setAuthResolved] = useState(false);
   const [me, setMe] = useState<{ id: string; name: string; email: string; picture: string } | null>(null);
   const [projects, setProjects] = useState<ProjectRow[]>([]);
@@ -204,6 +213,7 @@ export function DashboardApp() {
       const data = await apiGet<{ events: EventRow[]; pageInfo: EventPageInfo }>(
         `/api/projects/${selectedProjectId}/events?limit=100${beforeParam}`
       );
+      if (readDemoRoute()) return;
       setEvents((previous) => (append ? [...previous, ...data.events] : data.events));
       setEventsPageInfo(data.pageInfo ?? { nextCursor: null, hasMore: false });
       if (!append) {
@@ -718,7 +728,7 @@ export function DashboardApp() {
 
   if (!me) {
     const loginUrl = `${getApiBase()}/auth/google/start?redirectTo=${encodeURIComponent(window.location.href)}`;
-    return <LandingView loginUrl={loginUrl} />;
+    return <LandingView loginUrl={loginUrl} onOpenDemo={onOpenDemo} />;
   }
 
   return (
@@ -730,6 +740,7 @@ export function DashboardApp() {
         meName={me.name}
         onActiveViewChange={switchPlace}
         onLogout={() => void logout()}
+        onOpenDemo={onOpenDemo}
         onProjectSelect={handleProjectSelect}
         projects={projects}
         selectedProjectSlug={selectedProject?.slug ?? null}
