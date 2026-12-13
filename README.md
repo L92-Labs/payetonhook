@@ -1,8 +1,21 @@
 # Payetonhook
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/L92-Labs/payetonhook/actions/workflows/ci.yml/badge.svg)](https://github.com/L92-Labs/payetonhook/actions/workflows/ci.yml)
+
 Self-hostable webhook relay and testing platform with durable ingestion, fan-out delivery, retry semantics, replay, and a local development tunnel.
 
 **Live:** dashboard at <https://payetonhook.l92-labs.com>, API at <https://api.payetonhook.l92-labs.com>.
+
+![Payetonhook dashboard and webhook delivery controls](docs/images/payetonhook-home.png)
+
+## Check the hosted Worker
+
+```sh
+curl -fsS https://api.payetonhook.l92-labs.com/
+```
+
+The response identifies `payetonhook-worker` and reports `ok: true`.
 
 ## Workspace
 
@@ -86,3 +99,7 @@ The project includes storage abstraction and cutover guidance:
 - CI workflow: `.github/workflows/ci.yml` (typecheck, tests, build)
 - Auto worker deploy on `main` changes: `.github/workflows/deploy-worker.yml`
 - Auto dashboard deploy on `main` changes: `.github/workflows/deploy-dashboard.yml`
+
+## Releases
+
+After CI passes on main, maintainers can push a stable version tag such as `v1.2.3` to publish [release notes and source archives](https://github.com/L92-Labs/payetonhook/releases).
