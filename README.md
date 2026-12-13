@@ -42,6 +42,16 @@ the local URL it prints. This starts the frontend only.
 npm run dev --workspace apps/dashboard
 ```
 
+### Local sample inbox (`/demo`)
+
+Open `/demo` in the dashboard (for example `http://localhost:5173/demo` when running Vite locally) to explore a self-contained sample webhook inbox without signing in.
+
+- Runs entirely in browser memory with synthetic fixtures (`*.example.invalid` targets)
+- Inspect sample POST payloads, GET URL params, headers, and delivery attempt histories
+- Simulate replay locally (`200 OK` or `503` failure) and reset demo state at any time
+- Open `/demo#/events/evt_sample_02` to inspect a specific sample. Browser Back and Forward follow event links, even when a filter previously hid the event.
+- Makes zero network requests and touches no credentials or production data
+
 ## Deploy and test
 
 ### Worker

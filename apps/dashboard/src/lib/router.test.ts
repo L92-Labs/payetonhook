@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatRoute, legacyQueryPlace, parseHash } from "./router";
+import { formatDemoEventHash, formatRoute, isDemoPathname, legacyQueryPlace, parseDemoEventHash, parseHash } from "./router";
 
 describe("parseHash", () => {
   it("parses the events place without an event", () => {
@@ -45,5 +45,24 @@ describe("legacyQueryPlace", () => {
   it("ignores events and unknown tabs", () => {
     expect(legacyQueryPlace("?tab=events")).toBeNull();
     expect(legacyQueryPlace("")).toBeNull();
+  });
+});
+
+describe("demo pathname helpers", () => {
+  it("matches /demo with or without a trailing slash", () => {
+    expect(isDemoPathname("/demo")).toBe(true);
+    expect(isDemoPathname("/demo/")).toBe(true);
+    expect(isDemoPathname("/")).toBe(false);
+    expect(isDemoPathname("/demo/extra")).toBe(false);
+    expect(isDemoPathname("/p/checkout")).toBe(false);
+  });
+
+  it("round-trips sample event hashes", () => {
+    const hash = formatDemoEventHash("evt_sample_02");
+    expect(hash).toBe("#/events/evt_sample_02");
+    expect(parseDemoEventHash(hash)).toBe("evt_sample_02");
+    expect(parseDemoEventHash("")).toBeNull();
+    expect(parseDemoEventHash("#/events/%zz")).toBeNull();
+    expect(parseDemoEventHash("#/p/checkout/events")).toBeNull();
   });
 });

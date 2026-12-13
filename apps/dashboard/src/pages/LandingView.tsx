@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { type MouseEvent, useRef, useState } from "react";
 import { CodeXml, Menu, X } from "lucide-react";
 import LandingDemo from "./LandingDemo";
 
@@ -112,11 +112,19 @@ const FAQ = [
   }
 ];
 
-export default function LandingView({ loginUrl }: { loginUrl: string }) {
+export default function LandingView({ loginUrl, onOpenDemo }: { loginUrl: string; onOpenDemo?: () => void }) {
   // Phone navigation only: the in-page links collapse behind a toggle below 900px.
   // Desktop shows them inline whatever this state is.
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  function handleDemoClick(event: MouseEvent<HTMLAnchorElement>) {
+    setMenuOpen(false);
+    if (!onOpenDemo) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    onOpenDemo();
+  }
 
   return (
     <main className="landing">
@@ -147,6 +155,7 @@ export default function LandingView({ loginUrl }: { loginUrl: string }) {
             <span>{menuOpen ? "Close" : "Menu"}</span>
           </button>
           <div className="landing-nav-links" id="landing-nav-links">
+            <a href="/demo" onClick={handleDemoClick}>Demo</a>
             <a href="#features" onClick={() => setMenuOpen(false)}>Features</a>
             <a href="#how" onClick={() => setMenuOpen(false)}>How it works</a>
             <a href="#faq" onClick={() => setMenuOpen(false)}>FAQ</a>
@@ -169,6 +178,9 @@ export default function LandingView({ loginUrl }: { loginUrl: string }) {
         <div className="landing-cta reveal-3">
           <a className="primary-btn login-link" href={loginUrl}>
             Continue with Google
+          </a>
+          <a className="ghost-btn" href="/demo" onClick={handleDemoClick}>
+            Try sample inbox
           </a>
           <a className="ghost-btn" href={REPO_URL}><CodeXml size={15} aria-hidden="true" />View source</a>
         </div>
@@ -269,6 +281,7 @@ export default function LandingView({ loginUrl }: { loginUrl: string }) {
           <span className="muted">payetonhook.l92-labs.com</span>
         </div>
         <div className="landing-footer-links">
+          <a href="/demo" onClick={handleDemoClick}>Sample inbox</a>
           <a href={REPO_URL}>GitHub</a>
           <a href={`${REPO_URL}/blob/main/LICENSE`}>MIT License</a>
           <a href="https://l92-labs.com">l92-labs.com</a>

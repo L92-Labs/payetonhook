@@ -1,5 +1,5 @@
 import { Copy } from "lucide-react";
-import type { ChangeEvent } from "react";
+import type { ChangeEvent, MouseEvent } from "react";
 import type { DashboardView, DialogState, ProjectEndpointRow, ProjectRow } from "./types";
 
 type HeroToolbarProps = {
@@ -8,6 +8,7 @@ type HeroToolbarProps = {
   meName: string;
   onActiveViewChange: (view: DashboardView) => void;
   onLogout: () => void;
+  onOpenDemo?: () => void;
   onProjectSelect: (event: ChangeEvent<HTMLSelectElement>) => void;
   projects: ProjectRow[];
   selectedProjectSlug: string | null;
@@ -19,10 +20,17 @@ export function HeroToolbar({
   meName,
   onActiveViewChange,
   onLogout,
+  onOpenDemo,
   onProjectSelect,
   projects,
   selectedProjectSlug
 }: HeroToolbarProps) {
+  function handleDemoClick(event: MouseEvent<HTMLAnchorElement>) {
+    if (!onOpenDemo) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    onOpenDemo();
+  }
   return (
     <section className="workspace-toolbar reveal-1">
       <div className="workspace-toolbar-main compact">
@@ -80,6 +88,7 @@ export function HeroToolbar({
         </div>
 
         <div className="toolbar-group toolbar-group-end compact">
+          <a className="ghost-btn ghost-btn-small" href="/demo" onClick={handleDemoClick}>Local demo</a>
           <span className="navbar-user">{meName}</span>
           <button className="ghost-btn ghost-btn-small" onClick={onLogout} type="button">Logout</button>
         </div>
