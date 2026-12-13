@@ -1,6 +1,6 @@
-import { type MouseEvent, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { type MouseEvent, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Copy, RotateCcw } from "lucide-react";
-import { formatDemoEventHash, parseDemoEventHash } from "../lib/router";
+import { formatDemoEventHash, parseDemoEventHash, readDemoRoute } from "../lib/router";
 import {
   countSampleStats,
   createInitialSampleInbox,
@@ -62,14 +62,13 @@ export function SampleInboxView({ initialState, onExitDemo }: SampleInboxViewPro
   const [toast, setToast] = useState<string | null>(null);
   const [referenceNow, setReferenceNow] = useState<number>(() => Date.now());
 
-  const deferredQuery = useDeferredValue(query);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
   const stats = useMemo(() => countSampleStats(state.events), [state.events]);
   const filteredEvents = useMemo(
-    () => filterSampleEvents(state.events, { filter, query: deferredQuery }),
-    [state.events, filter, deferredQuery]
+    () => filterSampleEvents(state.events, { filter, query }),
+    [state.events, filter, query]
   );
 
   const selectedEvent: SampleWebhookEvent | null = useMemo(
@@ -120,6 +119,24 @@ export function SampleInboxView({ initialState, onExitDemo }: SampleInboxViewPro
       }
     };
   }, []);
+
+  useEffect(() => {
+    function followHash() {
+      if (!readDemoRoute()) return;
+      const id = parseDemoEventHash(window.location.hash);
+      const target = state.events.find((event) => event.id === id) ?? state.events[0];
+      if (!target) return;
+      // A direct link must reveal its event even when the current filter hides it.
+      setFilter("all");
+      setQuery("");
+      setState((prev) => ({ ...prev, selectedEventId: target.id }));
+      if (id !== target.id) {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search + formatDemoEventHash(target.id));
+      }
+    }
+    window.addEventListener("hashchange", followHash);
+    return () => window.removeEventListener("hashchange", followHash);
+  }, [state.events]);
 
   useEffect(() => {
     const hash = selectedEvent ? formatDemoEventHash(selectedEvent.id) : "";
